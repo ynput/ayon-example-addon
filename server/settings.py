@@ -310,8 +310,8 @@ class ExampleSettings(BaseSettingsModel):
     # a horizontal line with a label will be shown just above the field
     # with a section argument
 
-    project: str | None = SettingsField(
-        None,
+    project: str = SettingsField(
+        "",
         enum_resolver=async_enum_resolver,
         title="Dynamic enum",
     )

@@ -1,5 +1,3 @@
-from typing import Type
-
 from ayon_server.actions import (
     ActionExecutor,
     ExecuteResponseModel,
@@ -15,7 +13,7 @@ from ayon_server.exceptions import (
 )
 from ayon_server.helpers.get_entity_class import get_entity_class
 from ayon_server.lib.postgres import Postgres
-from nxtools import logging
+from ayon_server.logging import logger
 
 from .actions import (
     EXAMPLE_SIMPLE_ACTIONS,
@@ -53,7 +51,7 @@ class ExampleAddon(BaseServerAddon):
     # You can use it to register its custom REST endpoints
 
     def initialize(self):
-        logging.info("Example addon INIT")
+        logger.info("Example addon INIT")
         self.add_endpoint(
             "get-random-folder/{project_name}",
             self.get_random_folder,
@@ -142,15 +140,15 @@ class ExampleAddon(BaseServerAddon):
         We update the cached setting here.
         """
         new_favorite_color = new_settings.grouped_settings.favorite_color
-        logging.debug(
+        logger.debug(
             f"Example addon settings changed. New favorite color is {new_favorite_color}"
         )
         self._cached_setting = new_favorite_color
 
     async def on_task_status_changed(self, event: EventModel):
         favorite_color = await self.get_cached_setting()
-        logging.debug(f"Example addon says, that {event.description}")
-        logging.debug(f"Admin's favorite color is {favorite_color}")
+        logger.debug(f"Example addon says, that {event.description}")
+        logger.debug(f"Admin's favorite color is {favorite_color}")
 
     #
     # Browser actions
