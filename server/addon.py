@@ -1,11 +1,15 @@
+from typing import ClassVar, cast
+
 from ayon_server.actions import (
     ActionExecutor,
     ExecuteResponseModel,
     SimpleActionManifest,
 )
 from ayon_server.addons import BaseServerAddon
+from ayon_server.addons.models import FrontendScopes
 from ayon_server.api.dependencies import CurrentUser, ProjectName
 from ayon_server.entities import FolderEntity
+from ayon_server.entities.models.folder import FolderModel
 from ayon_server.events import EventModel
 from ayon_server.exceptions import (
     NotFoundException,
@@ -36,7 +40,7 @@ class ExampleAddon(BaseServerAddon):
     # Additional arguments may be passed (in this case)
     # to show the project hierarchy sidebar.
 
-    frontend_scopes: dict[str, dict[str, str]] = {
+    frontend_scopes: ClassVar[FrontendScopes] = {
         "project": {"sidebar": "hierarchy"},
     }
 
@@ -50,8 +54,7 @@ class ExampleAddon(BaseServerAddon):
     # intitalize method is called during the addon initialization
     # You can use it to register its custom REST endpoints
 
-    def initialize(self):
-        logger.info("Example addon INIT")
+    def initialize(self) -> None:
         self.add_endpoint(
             "get-random-folder/{project_name}",
             self.get_random_folder,
@@ -61,7 +64,7 @@ class ExampleAddon(BaseServerAddon):
     def get_private_dir(self) -> str:
         return "/storage/example_bordel"
 
-    async def setup(self):
+    async def setup(self) -> None:
         pass
 
         # If the addon makes a change in server configuration,
@@ -78,10 +81,12 @@ class ExampleAddon(BaseServerAddon):
         self,
         user: CurrentUser,
         project_name: ProjectName,
-    ):
+    ) -> FolderModel:
         """Return a random folder from the database"""
 
-        settings = await self.get_project_settings(project_name)
+        settings = cast(
+            "ExampleSettings", await self.get_project_settings(project_name)
+        )
         assert settings is not None  # Keep mypy happy
 
         # Get a random folder id from the project
@@ -94,13 +99,13 @@ class ExampleAddon(BaseServerAddon):
                 """,
                 settings.folder_type,
             )
-        except Postgres.UndefinedTableError:
-            raise NotFoundException(f"Project {project_name} not found")
+        except Postgres.UndefinedTableError as e:
+            raise NotFoundException(f"Project {project_name} not found") from e
 
         try:
             folder_id = result[0]["id"]
-        except IndexError:
-            raise NotFoundException("No folder found")
+        except IndexError as e:
+            raise NotFoundException("No folder found") from e
 
         # Load the folder entity
 
@@ -125,7 +130,7 @@ class ExampleAddon(BaseServerAddon):
         to cache it for better performance.
         """
         if not hasattr(self, "_cached_setting") or self._cached_setting is None:
-            studio_settings = await self.get_studio_settings()
+            studio_settings = cast("ExampleSettings", await self.get_studio_settings())
             self._cached_setting = studio_settings.grouped_settings.favorite_color
         return self._cached_setting
 
@@ -139,13 +144,14 @@ class ExampleAddon(BaseServerAddon):
         This method is called when the settings are changed.
         We update the cached setting here.
         """
+        _ = old_settings, kwargs  # Unused
         new_favorite_color = new_settings.grouped_settings.favorite_color
         logger.debug(
-            f"Example addon settings changed. New favorite color is {new_favorite_color}"
+            f"Example addon settings changed.New favorite color is {new_favorite_color}"
         )
         self._cached_setting = new_favorite_color
 
-    async def on_task_status_changed(self, event: EventModel):
+    async def on_task_status_changed(self, event: EventModel) -> None:
         favorite_color = await self.get_cached_setting()
         logger.debug(f"Example addon says, that {event.description}")
         logger.debug(f"Admin's favorite color is {favorite_color}")
@@ -196,4 +202,3 @@ class ExampleAddon(BaseServerAddon):
             return await executor.get_launcher_action_response(args=["i_wont_work"])
 
         raise NotImplementedException(f"Not implemented action: {executor.identifier}")
-
