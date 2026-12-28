@@ -163,7 +163,7 @@ class NestedSettings(BaseSettingsModel):
     model3: ConditionalModel3 = SettingsField(default_factory=ConditionalModel3)
 
     nested_list_of_submodels: list[CompactListSubmodel] = SettingsField(
-        [
+        default_factory=lambda: [
             CompactListSubmodel(name="default", int_value=42, enum=["foo", "bar"]),
         ],
         title="A list of compact objects",
@@ -369,7 +369,7 @@ class ExampleSettings(BaseSettingsModel):
     )
 
     list_of_submodels: list[CompactListSubmodel] = SettingsField(
-        [
+        default_factory=lambda: [
             CompactListSubmodel(name="default", int_value=42, enum=["foo", "bar"]),
         ],
         title="A list of compact objects",
