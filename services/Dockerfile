@@ -1,4 +1,4 @@
-FROM python:3.11-alpine3.18
+FROM python:3.13-slim
 ENV PYTHONUNBUFFERED=1
 
 RUN mkdir /service

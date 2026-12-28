@@ -5,6 +5,5 @@ description = "My cool service"
 requires-python = ">=3.11"
 
 dependencies = [
-  "nxtools >=1.6.0",
   "ayon-python-api >=1.0.1"
 ]

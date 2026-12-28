@@ -1,14 +1,14 @@
 import socket
 import sys
 import time
+from typing import NoReturn
 
 import ayon_api
-
 
 SENDER = f"example-service-{socket.gethostname()}"
 
 
-def process_event():
+def process_event() -> None:
     job = ayon_api.enroll_event_job(
         source_topic="entity.folder.status_changed",
         target_topic="example.approval_handler",
@@ -22,7 +22,7 @@ def process_event():
                     "value": "Approved",
                 }
             ]
-        }
+        },
     )
 
     if not job:
@@ -51,7 +51,7 @@ def process_event():
     )
 
 
-def main():
+def main() -> NoReturn:
     while True:
         process_event()
 
