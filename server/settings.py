@@ -48,9 +48,6 @@ async def recursive_enum_resolver(
     if addon is None:
         return []
 
-    print("Settings variant:", settings_variant)
-    print("Project name:", project_name)
-
     if project_name:
         settings = await addon.get_project_settings(
             project_name=project_name, variant=settings_variant
@@ -186,9 +183,15 @@ class DictLikeSubmodel(BaseSettingsModel):
     _layout = "expanded"
 
     name: str = SettingsField(..., title="Name", scope=["studio", "project", "site"])
-    value1: str = SettingsField("", title="Value 1", scope=["studio", "project", "site"])
-    value2: str = SettingsField("", title="Value 2", scope=["studio", "project", "site"])
-    value3: str = SettingsField("", title="Value 3", scope=["studio", "project", "site"])
+    value1: str = SettingsField(
+        "", title="Value 1", scope=["studio", "project", "site"]
+    )
+    value2: str = SettingsField(
+        "", title="Value 2", scope=["studio", "project", "site"]
+    )
+    value3: str = SettingsField(
+        "", title="Value 3", scope=["studio", "project", "site"]
+    )
     value4: str = SettingsField("", title="Value 4")
 
     @validator("name")
@@ -380,7 +383,6 @@ class ExampleSettings(BaseSettingsModel):
         default_factory=list,
         title="Dict-like list",
     )
-
 
     @validator("list_of_submodels", "dict_like_list")
     def ensure_unique_names(cls, value):
